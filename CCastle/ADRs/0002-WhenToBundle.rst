@@ -1,25 +1,27 @@
-.. .. sidebar:: On this page
-   :class: localtoc
-
-   .. contents::
-      :depth: 6
-      :local:
-      :backlinks: none
+.. (C) 2026  Albert Mietus, Part of the CCastle2 project
 
 .. _ADR0002:
-================================================================
-ADR_0002: When to “Bundle”? (Calling Conventions) --WiP/Revision
-================================================================
+
+=================================================
+ADR 0002: When to “Bundle”? (Calling Conventions)
+=================================================
+
 .. adr:: Calling Conventions & Bundling (RPY version)
    :ID: ADR_0002
-   :Status: WiP//Revision
+   :Status: Accepted 2026H2
 
-   .. warning:: This is work in progress!
+   :ref:`ADR0002-Gradual-flexibility` is selected and mostly implemented.
 
-      Currently, the :ref:`ADR0002-Gradual-flexibility` option look the best outcome.
+   * Bundling:
 
-      Before that is selected, a bit of research/design/coding is needed to evaluate it. After that, this ADR will be
-      updated.
+     - Local calls (within an component) are **not** bundled
+     - Events (and such) between components **are** bundled
+
+   * Flexibility:
+
+     - Only :meth:`Bundler.shallBundle` knows about this choice
+     - Only the described variant is implemented & tested (but it should be simple ...)
+
 
 Context and Problem Statement
 =============================
@@ -107,6 +109,8 @@ instructions), using it “to often” shouldn't ham us.
 
 .. warning:: “Should be ...”
 
+   .. caution:: “This warning isn't that relevant anymore. it is kept for future references however
+
    One of the challenges is to make bundling fast. Some research has shown that *should be* possible.
    However, this is not proven, not measured. So “always bundling” is a risk.
    |BR|
@@ -160,6 +164,7 @@ In this option, we take the *“use of not” decision* out of the :class:`Rende
 This gives a lot of flexibility for future extensions. And enables an (future) A|B-test on (execution) performance
 
 .. _ADR0002-Gradual-flexibility:
+
 Gradual flexibility
 ~~~~~~~~~~~~~~~~~~~
 
@@ -176,17 +181,7 @@ Outcome
 
 See :need:`ADR_0002` (above) for main resolution.
 
-Consequences
-------------
-
-.. todo:: :ref:`ADR0002-Gradual-flexibility`
-
-
-*
-*
-
-----------------------------
-
+This is also (mostly) implemented
 
 
 ..  LocalWords:  callables ADR rpython RPY rpython unbundle Renderer Bundler
