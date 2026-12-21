@@ -8,7 +8,7 @@ ADR 0002: When to “Bundle”? (Calling Conventions)
 
 .. adr:: Calling Conventions & Bundling (RPY version)
    :ID: ADR_0002
-   :Status: Accepted 2026H2
+   :Status: Accepted (2026H2)
 
    :ref:`ADR0002-Gradual-flexibility` is selected and mostly implemented.
 

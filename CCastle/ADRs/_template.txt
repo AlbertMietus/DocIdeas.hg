@@ -14,7 +14,7 @@ ADR_ABCD: Tile (or name)
 
 .. adr:: Name Name Name
    :ID: ADR_ABCD
-   :Status: Seed
+   :Status: Seed (date)
 
 Context and Problem Statement
 =============================
