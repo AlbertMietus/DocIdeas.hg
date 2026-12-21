@@ -1,19 +1,14 @@
-.. .. sidebar:: On this page
-   :class: localtoc
+.. (C) 2026  Albert Mietus, Part of the CCastle2 project
 
-   .. contents::
-      :depth: 6
-      :local:
-      :backlinks: none
+.. _ADR0001:
 
-.. _ ADR0001:
 =========================================
-ADR_0001: AIGR-tools? (import & packages)
+ADR 0001: AIGR-tools? (import & packages)
 =========================================
 
 .. adr:: AIGR.tools namespace-packages
    :ID: ADR_0001
-   :Status: Accepted
+   :Status: Accepted (2026Q1)
 
    * We adopt the dot-notation.
 
