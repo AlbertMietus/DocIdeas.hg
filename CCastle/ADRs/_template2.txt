@@ -1,0 +1,83 @@
+.. sidebar:: On this page
+   :class: localtoc
+
+   .. contents::
+      :depth: 6
+      :local:
+      :backlinks: none
+
+.. _ADR0002:
+
+================================================
+ADR_ABCD: Tile (or name)
+================================================
+
+.. adr:: Name Name Name
+   :ID: ADR_ABCD
+   :Status: Seed
+
+Context and Problem Statement
+=============================
+
+
+Basic cases
+***********
+
+Case 1
+------
+
+Sub
+~~~
+
+Case 2
+------
+
+Supplementary Cases
+******************
+
+Case 3
+------
+
+Case 4
+------
+
+Sub
+~~~
+
+Challenges
+***********
+
+
+Decision Drivers
+----------------
+
+
+Considered Options
+==================
+
+Opt A
+*****
+
+Variant:
+--------
+
+Opt B
+*****
+
+Variant:
+--------
+
+Sub
+---
+
+...
+
+Outcome
+=======
+
+See :need:`ADR_0002` (above) for main resolution.
+
+Consequences
+************
+
+
