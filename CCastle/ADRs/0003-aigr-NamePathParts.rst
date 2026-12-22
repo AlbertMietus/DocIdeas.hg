@@ -192,6 +192,158 @@ be minimal.
 Considered Options
 ==================
 
+When we study popular, modern languages we see the same separation. In most languages, the AST for name-operators (like
+dottedNames) differ from that of import package-names. And we see the same structures (“tree” vs “chain”) in many ASTs.
+
+Hierarchical, recursive “tree”
+*******************************
+
+Almost all languages parse the dottedNames ``a.b.c`` into the same AST structure: a recursive hierarchical “tree” (actually, an
+left-recursive *spin*).
+|BR|
+Also the index-operator, the “call-operator”, and a mix of them results in the same structure.
+
+However, when we dive level deeper, we will see the details vary a lot more.
+
+
+.. tabs::
+
+   .. tab:: ``a.b.c``
+
+       .. tabs::
+
+          .. code-tab:: text Python
+
+             Attribute  attr='c'
+             └─ Attribute  attr='b'
+                └─ Name  id='a'
+
+          .. code-tab:: text C++ *(Clang)*
+
+             MemberExpr  'int' lvalue .c
+             └─ MemberExpr  'int' lvalue .b
+                └─ DeclRefExpr  'a' lvalue
+
+          .. code-tab:: text Java *(javaparser)*
+
+             FieldAccessExpr  .c
+             └─ FieldAccessExpr  .b
+                └─ NameExpr  a
+
+          .. code-tab:: text C# *(Roslyn)*
+
+             MemberAccessExpression  .c
+             └─ MemberAccessExpression  .b
+                └─ IdentifierName  a
+
+          .. code-tab:: text Rust
+
+             Field  .c
+             └─ Field  .b
+                └─ Path  a            ← the ‘Path’ can be a linear chain; but here it always 1 element.
+
+
+   .. tab:: ``a.b[0]``
+
+       .. tabs::
+
+          .. code-tab:: text Python
+
+             Subscript  [0]
+             └─ Attribute  attr='b'
+                └─ Name  id='a'
+
+          .. code-tab:: text C++ *(Clang)*
+
+             ArraySubscriptExpr  [0]
+             └─ MemberExpr  .b
+                └─ DeclRefExpr  'a'
+
+          .. code-tab:: text Java *(javaparser)*
+
+             ArrayAccessExpr  [0]
+             └─ FieldAccessExpr  .b
+                └─ NameExpr  a
+
+          .. code-tab:: text C# *(Roslyn)*
+
+             ElementAccessExpression  [0]
+             └─ MemberAccessExpression  .b
+                └─ IdentifierName  a
+
+          .. code-tab:: text Rust
+
+             Index  [0]
+             └─ Field  .b
+                └─ Path  a
+
+
+   .. tab:: ``a.b().c``
+
+
+       .. tabs::
+
+          .. code-tab:: text Python
+
+             Attribute  attr='c'
+             └─ Call  ()
+                └─ Attribute  attr='b'
+                   └─ Name  id='a'
+
+          .. code-tab:: text C++ *(Clang)*
+
+             MemberExpr  .c
+             └─ CallExpr  ()
+                └─ MemberExpr  .b
+                   └─ DeclRefExpr  'a'
+
+          .. code-tab:: text Java *(javaparser)*
+
+             FieldAccessExpr  .c
+             └─ MethodCallExpr  b()
+                └─ NameExpr  a
+
+          .. code-tab:: text C# *(Roslyn)*
+
+             MemberAccessExpression  .c
+             └─ InvocationExpression  ()
+                └─ MemberAccessExpression  .b
+                   └─ IdentifierName  a
+
+          .. code-tab:: text Rust
+
+             Field  .c
+             └─ MethodCall  b()
+                └─ Field  .a
+
+
+-------------
+
+
+
+
+
+
+
+
+
+
+“Linear” chain of selectors
+***************************
+
+
+Parsed Text
+***********
+
+
+
+
+There are two main structures for 
+.  An or a  is typically used for dottedNames. Whereas
+
+
+
+
 
 ----------------------------------------------------------   
 
@@ -231,6 +383,15 @@ See :need:`ADR_0002` (above) for main resolution.
 Consequences
 ************
 
+-------
+
+::
+      Attribute(
+            value=Attribute(
+            	value=Name(id='a', ctx=Load()),
+                attr='b', ctx=Load()),
+            attr='c',  ctx=Load())
 
 
-..  LocalWords:  CastleCode overridable dottedName dottedNames ADR dereference Smalltalk namespace 
+
+..  LocalWords:  CastleCode overridable dottedName dottedNames ADR dereference Smalltalk namespace  AST ASTs
