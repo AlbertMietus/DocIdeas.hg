@@ -1,0 +1,114 @@
+.. -*- rst -*-
+   included in `ADR0003`
+.. (C) 2026  Albert Mietus, Part of the CCastle2 project
+
+.. tabs::
+
+   .. tab:: ``a.b.c``
+
+       .. tabs::
+
+          .. code-tab:: text Python
+
+             Attribute  attr='c'
+             └─ Attribute  attr='b'
+                └─ Name  id='a'
+
+          .. code-tab:: text C++ *(Clang)*
+
+             MemberExpr  'int' lvalue .c
+             └─ MemberExpr  'int' lvalue .b
+                └─ DeclRefExpr  'a' lvalue
+
+          .. code-tab:: text Java *(javaparser)*
+
+             FieldAccessExpr  .c
+             └─ FieldAccessExpr  .b
+                └─ NameExpr  a
+
+          .. code-tab:: text C# *(Roslyn)*
+
+             MemberAccessExpression  .c
+             └─ MemberAccessExpression  .b
+                └─ IdentifierName  a
+
+          .. code-tab:: text Rust (*AST/HIR*)
+
+             Field  .c
+             └─ Field  .b
+                └─ Path  a            ← the ‘Path’ can be a linear chain; but here it always 1 element.
+
+
+   .. tab:: ``a.b[0]``
+
+       .. tabs::
+
+          .. code-tab:: text Python
+
+             Subscript  [0]
+             └─ Attribute  attr='b'
+                └─ Name  id='a'
+
+          .. code-tab:: text C++ *(Clang)*
+
+             ArraySubscriptExpr  [0]
+             └─ MemberExpr  .b
+                └─ DeclRefExpr  'a'
+
+          .. code-tab:: text Java *(javaparser)*
+
+             ArrayAccessExpr  [0]
+             └─ FieldAccessExpr  .b
+                └─ NameExpr  a
+
+          .. code-tab:: text C# *(Roslyn)*
+
+             ElementAccessExpression  [0]
+             └─ MemberAccessExpression  .b
+                └─ IdentifierName  a
+
+          .. code-tab:: text Rust (*AST/HIR*)
+
+             Index  [0]
+             └─ Field  .b
+                └─ Path  a
+
+
+   .. tab:: ``a.b().c``
+
+
+       .. tabs::
+
+          .. code-tab:: text Python
+
+             Attribute  attr='c'
+             └─ Call  ()
+                └─ Attribute  attr='b'
+                   └─ Name  id='a'
+
+          .. code-tab:: text C++ *(Clang)*
+
+             MemberExpr  .c
+             └─ CallExpr  ()
+                └─ MemberExpr  .b
+                   └─ DeclRefExpr  'a'
+
+          .. code-tab:: text Java *(javaparser)*
+
+             FieldAccessExpr  .c
+             └─ MethodCallExpr  b()
+                └─ NameExpr  a
+
+          .. code-tab:: text C# *(Roslyn)*
+
+             MemberAccessExpression  .c
+             └─ InvocationExpression  ()
+                └─ MemberAccessExpression  .b
+                   └─ IdentifierName  a
+
+          .. code-tab:: text Rust (*AST/HIR*)
+
+             Field  .c
+             └─ MethodCall  b()
+                └─ Field  .a
+

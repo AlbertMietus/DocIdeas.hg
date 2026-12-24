@@ -163,23 +163,30 @@ Challenges
 **********
 
 The challenge is simple: how to store any dottedName and other “selectors” in the AIGR; in such a way we can extent the
-AIGR with other and new name-operators.
+AIGR with other, new name-operators.
 
 Decision Drivers
 ----------------
 
-The Castle-syntax is in development; currently the focus has been on new “CC” (Concurrency, Connections, Components ...)
-aspects. But it will become a full language. And as CCastle ambition is ‘the best language ever’, the AIGR will
-potentially support all options all other languages have.
-|BR|
-This simply imply the AIGR should be *“Open for extension, but closed for modification”* (the *S* in SOLID).
+1. The Castle-syntax is in development; currently the focus has been on new “CC” (Concurrency, Connections, Components
+   *& more*) aspects. But it will become a full language. And as CCastle ambition is ‘the best language ever’, the AIGR will
+   potentially support all options all other languages have.
+   |BR|
+   This simply imply the AIGR should be *“Open for extension, but closed for modification”* (the *S* in SOLID).
 
-Another driver is ‘time’.
-|BR|
-Soon, I like to be able to fully compile some variants of ``HelloWorld.Castle``; very minimal (e.g. *It may crash on a
-syntax error:-)*, but working.
-This imply, only a minimal part of the new design (of this part of the AIGR) will be implemented. And so, the design will
-be minimal.
+#. Another driver is ‘time’.
+   |BR|
+   Soon, I like to be able to fully compile some variants of ``HelloWorld.Castle``; very minimal (e.g. *It may crash on a
+   syntax error:-)*, but working.  This imply, only a minimal part of the new design (of this part of the AIGR) will be
+   implemented. And so, the design will be minimal.
+
+   .. _ADR0003-DD3:
+
+#. Last, the AIGR is the common factor in the “:ref:`pipeline architecture <AR_pipeline>`”. All :ref:`Transformers`
+   receive an AIGR, to rewrite and optimize it, and post it to the next step.
+   |BR|
+   So, it is important (or at least *convenient*) that the selected option makes transforming the AIGR is simple.
+
 
 .. note::
 
@@ -192,146 +199,52 @@ be minimal.
 Considered Options
 ==================
 
-When we study popular, modern languages we see the same separation. In most languages, the AST for name-operators (like
-dottedNames) differ from that of import package-names. And we see the same structures (“tree” vs “chain”) in many ASTs.
+When we study popular, modern languages, we see the same separation. In most languages, the AST for name-operators (like
+dottedNames) differ from that of import package-names. And we see the same structures (“Tree” vs “Chain”) in many ASTs.
 
-Hierarchical, recursive “tree”
+Hierarchical, recursive &Tree*
 *******************************
 
-Almost all languages parse the dottedNames ``a.b.c`` into the same AST structure: a recursive hierarchical “tree” (actually, an
-left-recursive *spin*).
+Almost all languages parse the dottedNames ``a.b.c`` into the same AST structure: a recursive hierarchical “tree” (actually, a
+left-recursive “single child” *spine*).
 |BR|
-Also the index-operator, the “call-operator”, and a mix of them results in the same structure.
+Also, the index-operator, the “call-operator”, and a mix of them result in the same structure.
 
-However, when we dive level deeper, we will see the details vary a lot more.
-
-
-.. tabs::
-
-   .. tab:: ``a.b.c``
-
-       .. tabs::
-
-          .. code-tab:: text Python
-
-             Attribute  attr='c'
-             └─ Attribute  attr='b'
-                └─ Name  id='a'
-
-          .. code-tab:: text C++ *(Clang)*
-
-             MemberExpr  'int' lvalue .c
-             └─ MemberExpr  'int' lvalue .b
-                └─ DeclRefExpr  'a' lvalue
-
-          .. code-tab:: text Java *(javaparser)*
-
-             FieldAccessExpr  .c
-             └─ FieldAccessExpr  .b
-                └─ NameExpr  a
-
-          .. code-tab:: text C# *(Roslyn)*
-
-             MemberAccessExpression  .c
-             └─ MemberAccessExpression  .b
-                └─ IdentifierName  a
-
-          .. code-tab:: text Rust
-
-             Field  .c
-             └─ Field  .b
-                └─ Path  a            ← the ‘Path’ can be a linear chain; but here it always 1 element.
+Despite that the technical details differ, the structure is the same:  An recursive tree, where initial ID (‘a’) is at
+the bottom, at there is only one child at every level.
+|BR|
+Below are some diagrams shown for 5 languages and 3 long-names. More details can easily found with AI tools -- non of
+those tools could find a relevant AST that used another structure.
 
 
-   .. tab:: ``a.b[0]``
+.. include:: details0003-longName-AST-Tree.irst
 
-       .. tabs::
+.. important::
 
-          .. code-tab:: text Python
+   This read as a convincing argument to use the ‘Tree’ in the AIGR too. But remember, the AIGR has another --wider--
+   goal than the traditional AST. An AST is often driven by the parser. Common compiler use another format (IM/IR) later
+   in the pipeline.
 
-             Subscript  [0]
-             └─ Attribute  attr='b'
-                └─ Name  id='a'
-
-          .. code-tab:: text C++ *(Clang)*
-
-             ArraySubscriptExpr  [0]
-             └─ MemberExpr  .b
-                └─ DeclRefExpr  'a'
-
-          .. code-tab:: text Java *(javaparser)*
-
-             ArrayAccessExpr  [0]
-             └─ FieldAccessExpr  .b
-                └─ NameExpr  a
-
-          .. code-tab:: text C# *(Roslyn)*
-
-             ElementAccessExpression  [0]
-             └─ MemberAccessExpression  .b
-                └─ IdentifierName  a
-
-          .. code-tab:: text Rust
-
-             Index  [0]
-             └─ Field  .b
-                └─ Path  a
+   Especially :ref:`decision driver #3 <ADR0003-DD3>` may not be satisfied.
 
 
-   .. tab:: ``a.b().c``
-
-
-       .. tabs::
-
-          .. code-tab:: text Python
-
-             Attribute  attr='c'
-             └─ Call  ()
-                └─ Attribute  attr='b'
-                   └─ Name  id='a'
-
-          .. code-tab:: text C++ *(Clang)*
-
-             MemberExpr  .c
-             └─ CallExpr  ()
-                └─ MemberExpr  .b
-                   └─ DeclRefExpr  'a'
-
-          .. code-tab:: text Java *(javaparser)*
-
-             FieldAccessExpr  .c
-             └─ MethodCallExpr  b()
-                └─ NameExpr  a
-
-          .. code-tab:: text C# *(Roslyn)*
-
-             MemberAccessExpression  .c
-             └─ InvocationExpression  ()
-                └─ MemberAccessExpression  .b
-                   └─ IdentifierName  a
-
-          .. code-tab:: text Rust
-
-             Field  .c
-             └─ MethodCall  b()
-                └─ Field  .a
-
-
--------------
-
-
-
-
-
-
-
-
-
-
-“Linear” chain of selectors
+Linear *Chain* of selectors
 ***************************
 
+The Chain is a linear list (vector) of *Selectors”, in the same order of the code-text. When compared to the Tree above, it
+holds the same info. That is possible as Tree-shape a *spine”; it’s not a binary-tree. Besides, the original text is
+also linear. Moreover, every element in list can have children, whenever it should be possible.
 
+Albeit the Chain isn't used much in the parse- and abstract- syntax-tree; it is used in compilers. Many compilers use it
+for the import statement.
+|BR|
+And, it is used in a AST-alike structure in the Rust compiler. Rust has many internal representations; unlike the
+Castle’s AIGR, the are all distinct. In short: Code->AST->HIT->THIR->MIR->LLVM-IR. In the ‘MIR’ the Chain-structure is
+used (called Place & Projection). This schematically shown below.
+
+
+
+.. include:: details0003-longName-Chain.irst
 Parsed Text
 ***********
 
