@@ -1,0 +1,21 @@
+.. -*- rst -*-
+   included in `ADR0003`
+.. (C) 2026  Albert Mietus, Part of the CCastle2 project
+
+
+.. tabs::
+
+   .. tab:: import in C++20
+
+       .. tabs::
+
+          .. code-tab:: text ``import a.b.c;``
+
+             ImportDecl
+                ╚═ Module[a.b.c]  (geen selector-keten; locs in IdentifierLocs)
+
+          .. code-tab:: text ``import std.core;``
+
+             ImportDecl
+                ╚═ Module[std.core]
+

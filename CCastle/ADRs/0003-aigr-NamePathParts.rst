@@ -202,16 +202,16 @@ Considered Options
 When we study popular, modern languages, we see the same separation. In most languages, the AST for name-operators (like
 dottedNames) differ from that of import package-names. And we see the same structures (“Tree” vs “Chain”) in many ASTs.
 
-Hierarchical, recursive &Tree*
+Hierarchical, recursive *Tree*
 *******************************
 
 Almost all languages parse the dottedNames ``a.b.c`` into the same AST structure: a recursive hierarchical “tree” (actually, a
-left-recursive “single child” *spine*).
+left-recursive *single child ‘spine’*).
 |BR|
 Also, the index-operator, the “call-operator”, and a mix of them result in the same structure.
 
 Despite that the technical details differ, the structure is the same:  An recursive tree, where initial ID (‘a’) is at
-the bottom, at there is only one child at every level.
+the bottom, and there is only one child at every level.
 |BR|
 Below are some diagrams shown for 5 languages and 3 long-names. More details can easily found with AI tools -- non of
 those tools could find a relevant AST that used another structure.
@@ -231,16 +231,21 @@ those tools could find a relevant AST that used another structure.
 Linear *Chain* of selectors
 ***************************
 
-The Chain is a linear list (vector) of *Selectors”, in the same order of the code-text. When compared to the Tree above, it
-holds the same info. That is possible as Tree-shape a *spine”; it’s not a binary-tree. Besides, the original text is
-also linear. Moreover, every element in list can have children, whenever it should be possible.
-
-Albeit the Chain isn't used much in the parse- and abstract- syntax-tree; it is used in compilers. Many compilers use it
-for the import statement.
+The Chain is a linear list (vector) of ‘Selectors’, in the same order of the code-text. When compared to the *Trees* above, it
+holds the same info. That is possible because Trees above not limited, at every level there is one element. Besides, the
+original text is also linear.
 |BR|
-And, it is used in a AST-alike structure in the Rust compiler. Rust has many internal representations; unlike the
-Castle’s AIGR, the are all distinct. In short: Code->AST->HIT->THIR->MIR->LLVM-IR. In the ‘MIR’ the Chain-structure is
-used (called Place & Projection). This schematically shown below.
+Moreover, every element in list can have children, whenever it should be possible.
+
+Albeit the Chain isn't used as much in the parse- and abstract- syntax-tree(s), it is used frequently in compilers. For
+example for the import (/use/...) statements.
+|BR|
+Still, it also used for long-names.
+|BR|
+Despite that Rust uses a Tree representation in it’s ‘AST’, the rust-compiler has many AST-alike internal
+representations.Unlike the Castle’s AIGR, the are all distinct. In short: Code->AST->HIT->THIR->MIR->LLVM-IR. In the
+‘MIR’, the Chain-structure is used (then called Place & Projection).
+
 
 
 
@@ -249,12 +254,29 @@ Parsed Text
 ***********
 
 
+XXXX
+
+.. include:: details0003-longName-ParsedText.irst
+
 
 
 There are two main structures for 
 .  An or a  is typically used for dottedNames. Whereas
 
 
+..   .. tab:: Python *(string)*
+
+       .. tabs::
+
+          .. code-tab:: python ``import a.b.c``
+
+             Import
+                ╚═ alias['a.b.c'] ═╡          (één string, geen chain)
+
+          .. code-tab:: python ``from a.b import c``
+
+             ImportFrom
+                ╚═ module['a.b'] ── alias[c] ═╡
 
 
 

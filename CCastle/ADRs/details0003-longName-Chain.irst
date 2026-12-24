@@ -10,21 +10,48 @@
 
           .. code-tab:: text ``a.b.c``
 
-             Chain
-                ╚═ ID[a] ══ Field[b] ══ Field[c] ═╡
+             Place
+                ╚═ Local ══ ProjectionElem::Field[b] ══ ProjectionElem::Field[c] ═╡
           .. code-tab:: text ``d[2]``
 
-             Chain
-                ╚═  ID[d] ══ Index[2] ═╡
+             Place
+                ╚═ Local ══ ProjectionElem::Index[2] ═╡
 
           .. code-tab:: text ``e.f[3]``
 
-             Chain
-                ╚═ ID[e] ══ Field[f] ══ Index[3] ═╡
+             Place
+                ╚═ Local ══ ProjectionElem::Field[f] ══ ProjectionElem::Index[3] ═╡
 
           .. code-tab:: text ``g.h[4].i``
 
-             Chain
-                ╚═ ID[g] ══ Field[h] ══ Index[4] ══ Field[i] ═╡
+             Place
+                ╚═ Local ══ ProjectionElem::Field[h] ══ ProjectionElem::Index[4] ══ ProjectionElem::Field[i] ═╡
 
-   .. tab:: XXX
+   .. tab:: Rust *(AST.Use)*
+
+       .. tabs::
+
+          .. code-tab:: text ``use a::b::c;``
+
+             ItemKind::Use
+                ╚═ UseTree::Path[a] ── PathSegment[b] ── UseTree::Simple[c] ═╡
+
+          .. code-tab:: text ``use std::collections::HashMap;``
+
+             ItemKind::Use
+                ╚═ UseTree::Path[std] ── PathSegment[collections] ── UseTree::Simple[HashMap] ═╡
+
+          .. code-tab:: text ``use std::io::{self, Read};``
+
+             ItemKind::Use
+                ╚═ UseTree::Path[std::io]
+                     └─ UseTree::Nested [self, Read] ═╡
+
+          .. code-tab:: text ``use std::io::*;``
+
+             ItemKind::Use
+                ╚═ UseTree::Path[std::io] ── UseTree::Glob ═╡
+
+
+
+
