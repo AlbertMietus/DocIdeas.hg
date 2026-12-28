@@ -1,5 +1,13 @@
 .. (C) 2026  Albert Mietus, Part of the CCastle2 project
 
+.. sidebar:: On this page
+   :class: localtoc
+
+   .. contents::
+      :depth: 6
+      :local:
+      :backlinks: none
+
 .. _ADR0003:
 
 =======================================
@@ -132,7 +140,7 @@ isn't the *dir/file* separator --- for example Dos/Windows uses the other slash 
 use “``/``”!
 |BR|
 This path-alike notation is used in most languages. Where the separator can be a slash, a dot, or a even a ``::`` (as in Rust)
---- resembling a common namespace notation. Sometimes that *path-notation* is very close to the file-system-path (even allowing grouping
+--- resembling a common NameSpace notation. Sometimes that *path-notation* is very close to the file-system-path (even allowing grouping
 and globing); but usually it more abstract. (like in Python, we you can‘t specify a specific file, but can specify parts
 of a file).
 
@@ -147,7 +155,7 @@ In all cases, that import-name is **not** an identifier, nor should the first pa
 
    In some languages, the name (or part of the name) *becomes* an identifier after importing. In Python, for example
    ``from castle import aigr`` will load that (sub)package, put everything in a `module` structure and binds the name
-   `aigr` to it Ans thus `aigr` becomes an ID, known in the namespace; and a dottedName as ``aigr.AIGRNode`` exist.
+   `aigr` to it Ans thus `aigr` becomes an ID, known in the NameSpace; and a dottedName as ``aigr.AIGRNode`` exist.
 
 .. warning::
 
@@ -199,11 +207,25 @@ Decision Drivers
 Considered Options
 ==================
 
-When we study popular, modern languages, we see the same separation. In most languages, the AST for name-operators (like
-dottedNames) differ from that of import package-names. And we see the same structures (“Tree” vs “Chain”) in many ASTs.
+As most languages have “long-names”, all those compilers need to store those --- in the ATS (or similar structures).
+|BR|
+There are many variants, but mostly in the details. By example, because the implementation-language offers different
+options. Below, we study & show the structures; abstracting from the implementation & language details.
+
+Only after studying common structures (there are only 3), and selection one, we will describe the details of the
+selected options.
+
+
+Existing, popular structures
+****************************
+
+When we study popular, modern languages, we will see the are only 3 (main) structures used to store long-name in the
+various compilers: **Tree**, **Chain**, and “**ParsedText**” (more on that below). And we will see that many compilers
+use another structure for part-selection and for imports.
+
 
 Hierarchical, recursive *Tree*
-*******************************
+-------------------------------
 
 Almost all languages parse the dottedNames ``a.b.c`` into the same AST structure: a recursive hierarchical “tree” (actually, a
 left-recursive *single child ‘spine’*).
@@ -217,7 +239,7 @@ Below are some diagrams shown for 5 languages and 3 long-names. More details can
 those tools could find a relevant AST that used another structure.
 
 
-.. include:: details0003-longName-AST-Tree.irst
+.. include:: details0003-longName-Tree.irst
 
 .. important::
 
@@ -229,54 +251,73 @@ those tools could find a relevant AST that used another structure.
 
 
 Linear *Chain* of selectors
-***************************
+----------------------------
 
-The Chain is a linear list (vector) of ‘Selectors’, in the same order of the code-text. When compared to the *Trees* above, it
-holds the same info. That is possible because Trees above not limited, at every level there is one element. Besides, the
+The Chain is a linear list (or vector) of ‘Selectors’, in the same order of the code-text. When compared to the *Trees* above, it
+holds the same info. That is possible because those Trees above are limited: at every level there is one element. Besides, the
 original text is also linear.
 |BR|
 Moreover, every element in list can have children, whenever it should be possible.
 
 Albeit the Chain isn't used as much in the parse- and abstract- syntax-tree(s), it is used frequently in compilers. For
 example for the import (/use/...) statements.
-|BR|
+
 Still, it also used for long-names.
 |BR|
 Despite that Rust uses a Tree representation in it’s ‘AST’, the rust-compiler has many AST-alike internal
 representations.Unlike the Castle’s AIGR, the are all distinct. In short: Code->AST->HIT->THIR->MIR->LLVM-IR. In the
 ‘MIR’, the Chain-structure is used (then called Place & Projection).
 
-
-
+The famous ‘Rust Borrow Checker’ (a kind of mandatory build-in super-linter that enforces memory safety) uses this Chain
+representation. Apparently, this form is most convenient to apply all kind of checks
 
 .. include:: details0003-longName-Chain.irst
+
+
 Parsed Text
-***********
+-----------
 
+*ParsedText* is just text; but the parser will limit the options. For example, the Python-AST stores the string-name of
+the package, but only after validating the name is correct; it will not accept the “::” separator that Rust uses.
+|BR|
+C++20 does almost the same with the new import statement (again: `#import` is fundamentally different).
 
-XXXX
+This variant is the most limited option, as there is no structure anymore in the AST. For importing that is fine, as the
+import engine will handle it anyhow.
 
 .. include:: details0003-longName-ParsedText.irst
 
+Short overview
+--------------
+
+The ‘Tree’ and ‘Chain’ store the same information, what is split in the same chunks. Only the *shape* differs. The Chain
+is (visually) horizontal, where the Tree is vertical; a bigger distinction is the order. The Chain contains the parts in
+the same order as code-text, whereas it is kind of reversed in the Tree.
+|BR|
+In general, a tree can carry more structure; it can have multiple children in every node. But for long-names that is not
+relevant, as the code is linear.
+
+The ParsedText format is really differed. The only advantage is that it’s simple and does need (additional) “Part
+Types”.
+|BR|
+Depending on the import-engine, this may be a (small) pro for the import names. Especially when their is a need to
+support extraordinary imports -- like over the internet (like JavaScript: ``import noway from
+'https://Albert.Mietus.nl'``
 
 
-There are two main structures for 
-.  An or a  is typically used for dottedNames. Whereas
 
 
-..   .. tab:: Python *(string)*
+.. hint::
 
-       .. tabs::
+   * Conceptually, it should be possible to transform such a  “spine” Tree into a Chain, and reverse (without losing
+     information)
+   * A Chain in the AIGR, can be seen as a very shallow, wide tree: as we depict the element below the node itself
+   * Remember, also the Chain can carry AIGR-Nodes, and will be part of the AIGR itself
 
-          .. code-tab:: python ``import a.b.c``
+   So, the Chain and the Tree, are (for long-names) almost identical. 
 
-             Import
-                ╚═ alias['a.b.c'] ═╡          (één string, geen chain)
-
-          .. code-tab:: python ``from a.b import c``
-
-             ImportFrom
-                ╚═ module['a.b'] ── alias[c] ═╡
+Options for the AIGR
+********************
 
 
 
@@ -320,13 +361,7 @@ Consequences
 
 -------
 
-::
-      Attribute(
-            value=Attribute(
-            	value=Name(id='a', ctx=Load()),
-                attr='b', ctx=Load()),
-            attr='c',  ctx=Load())
 
 
-
-..  LocalWords:  CastleCode overridable dottedName dottedNames ADR dereference Smalltalk namespace  AST ASTs
+..  LocalWords:  CastleCode overridable dottedName dottedNames ADR dereference Smalltalk NameSpace  AST ASTs ParsedText
+..  LocalWords:  linter

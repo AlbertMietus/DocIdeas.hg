@@ -11,21 +11,22 @@
           .. code-tab:: text ``a.b.c``
 
              Place
-                ╚═ Local ══ ProjectionElem::Field[b] ══ ProjectionElem::Field[c] ═╡
+                ╚═ Local[a] ══ ProjectionElem::Field[b] ══ ProjectionElem::Field[c] ═╡
+
           .. code-tab:: text ``d[2]``
 
              Place
-                ╚═ Local ══ ProjectionElem::Index[2] ═╡
+                ╚═ Local[d] ══ ProjectionElem::Index[2] ═╡
 
           .. code-tab:: text ``e.f[3]``
 
              Place
-                ╚═ Local ══ ProjectionElem::Field[f] ══ ProjectionElem::Index[3] ═╡
+                ╚═ Local[e] ══ ProjectionElem::Field[f] ══ ProjectionElem::Index[3] ═╡
 
           .. code-tab:: text ``g.h[4].i``
 
              Place
-                ╚═ Local ══ ProjectionElem::Field[h] ══ ProjectionElem::Index[4] ══ ProjectionElem::Field[i] ═╡
+                ╚═ Local[g] ══ ProjectionElem::Field[h] ══ ProjectionElem::Index[4] ══ ProjectionElem::Field[i] ═╡
 
    .. tab:: Rust *(AST.Use)*
 
@@ -41,17 +42,25 @@
              ItemKind::Use
                 ╚═ UseTree::Path[std] ── PathSegment[collections] ── UseTree::Simple[HashMap] ═╡
 
-          .. code-tab:: text ``use std::io::{self, Read};``
-
-             ItemKind::Use
-                ╚═ UseTree::Path[std::io]
-                     └─ UseTree::Nested [self, Read] ═╡
-
           .. code-tab:: text ``use std::io::*;``
 
              ItemKind::Use
                 ╚═ UseTree::Path[std::io] ── UseTree::Glob ═╡
 
 
+   .. tab:: C++ *(Clang, NameSpace)*
+
+       .. tabs::
+
+          .. code-tab:: text ``N::S::Elem``
+
+             NestedNameSpecifier (interned rev-chain)
+                ╚═ Scope[N] ── Scope[S] ── Name[Elem] ═╡
+
+          .. code-tab:: text ``N::S::helper()``
+
+             NestedNameSpecifier (interned rev-chain)
+                ╚═ Scope[N] ── Scope[S] ── Call[helper] ═╡
 
 
+..  LocalWords:  NameSpace

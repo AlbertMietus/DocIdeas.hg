@@ -10,34 +10,34 @@
 
           .. code-tab:: text Python
 
-             Attribute  attr='c'
+             Attribute     attr='c'
              └─ Attribute  attr='b'
-                └─ Name  id='a'
+                └─ Name    id='a'
 
           .. code-tab:: text C++ *(Clang)*
 
-             MemberExpr  'int' lvalue .c
-             └─ MemberExpr  'int' lvalue .b
-                └─ DeclRefExpr  'a' lvalue
+             MemberExpr         .c
+             └─ MemberExpr      .b
+                └─ DeclRefExpr  'a'
 
           .. code-tab:: text Java *(javaparser)*
 
-             FieldAccessExpr  .c
+             FieldAccessExpr     .c
              └─ FieldAccessExpr  .b
-                └─ NameExpr  a
+                └─ NameExpr      a
 
           .. code-tab:: text C# *(Roslyn)*
 
-             MemberAccessExpression  .c
+             MemberAccessExpression     .c
              └─ MemberAccessExpression  .b
-                └─ IdentifierName  a
+                └─ IdentifierName       a
 
-          .. code-tab:: text Rust (*AST/HIR*)
 
-             Field  .c
-             └─ Field  .b
-                └─ Path  a            ← the ‘Path’ can be a linear chain; but here it always 1 element.
+          .. code-tab:: text Rust *(AST/HIR)*
 
+             ExprKind::Field          .c
+             └─ ExprKind::MethodCall  b()
+                └─ ExprKind::Path     a
 
    .. tab:: ``a.b[0]``
 
@@ -110,5 +110,5 @@
 
              Field  .c
              └─ MethodCall  b()
-                └─ Field  .a
+                └─ Path  .a
 

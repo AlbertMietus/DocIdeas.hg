@@ -5,17 +5,15 @@
 
 .. tabs::
 
-   .. tab:: import in C++20
+   .. code-tab:: text ``import a.b.c`` *(in Python)*
 
-       .. tabs::
+      Import
+         ╚═ alias(name='a.b.c')    ← note: no chain, just text
 
-          .. code-tab:: text ``import a.b.c;``
 
-             ImportDecl
-                ╚═ Module[a.b.c]  (geen selector-keten; locs in IdentifierLocs)
+   .. code-tab:: text ``import a.b.c;`` *(in C++20)*
 
-          .. code-tab:: text ``import std.core;``
+      ImportDecl
+         ╚═ Module["a.b.c"]
 
-             ImportDecl
-                ╚═ Module[std.core]
 
