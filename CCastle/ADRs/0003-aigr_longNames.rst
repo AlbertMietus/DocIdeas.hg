@@ -1,6 +1,6 @@
 .. (C) 2026  Albert Mietus, Part of the CCastle2 project
 
-.. sidebar:: On this page
+.. .. sidebar:: On this page
    :class: localtoc
 
    .. contents::
@@ -10,11 +10,11 @@
 
 .. _ADR0003:
 
-=======================================
-ADR 0003: NamePath and Parts (and IDs)
-=======================================
+====================
+ADR 0003: Long-Names
+====================
 
-.. adr:: NamePath and Parts (and IDs)
+.. ADR:: Long-Names, dottedNames, selectors & more
    :ID: ADR_0003
    :Status: Seed (2026/2027)
 
@@ -23,14 +23,31 @@ ADR 0003: NamePath and Parts (and IDs)
 Context and Problem Statement
 =============================
 
-Currently, the :mod:`aigr` uses the :class:`~aigr.ID` to store (simple) **names** (aka *symbols*). A few variants
-are defined, like :class:`ID.Ref` and :class:`ID.Def`; but that are convenient versions only.
+Currently, the :mod:`aigr` uses the :class:`~aigr.ID` to store **names**. A few variants are defined, like
+:class:`ID.Ref` and :class:`ID.Def`; but that are convenient versions only.
 
-In *Castle Code* we can also use ``dottedNames``, also known as “long-names”.
-Strictly speaking that aren't identifiers and shouldn't be stored in an :class:`ID`.
+*Castle Code* also uses **“long-names”**; names that build out of several names, and sometimes act an IDs. But strictly
+speaking that aren't identifiers (aka symbols) and shouldn't be stored in an :class:`ID`.  A good example of a
+*long-name* are **dottedNames**, like ``a.b.c``. But there are also other kinds of *long-names*; which will be
+introduced below.
 
-This ADR describe how long-names as ``a.b.c`` are used and the options to store then in AIGR. Then we select one option,
-and sketch to route towards it.
+This ADR describe the several kinds of long-names, when and how the are used. We compare that with other languages, and
+how those compilers handle them.
+|BR|
+Then we select how we will store them in the AIGR, and sketch to route towards it.
+
+.. admonition:: Used terms, for long-names *(As a reading hint)*
+
+   dottedName
+     a sequence of names with a dot as separator. E.g. ``a.b.c``
+   long-name
+     like a dottedName, but more separators are allowed; E.g. ``a[2]`` (index-notation*) and ``a.b[3].d`` (a mix).
+     |BR|
+     We use long-name as the most generic term, a dottedName (and the other in this list) are also a long-name.
+   import-name
+     a (long) name to import an package/module.
+   name-Path
+     a long-name to identify a port (also: *port-identifier*), an event (*event-identifier*) or another Protocol-part.
 
 
 Basic cases
@@ -39,49 +56,65 @@ Basic cases
 Part selection
 --------------
 
-A dottedName as ``a.b.c`` usually means the “field ``c``” within a “structure ``b``, within ``a``, where (only) “:samp:`a`”
-is an identifier, that should be  known in the current scope (see: :class:`NameSpace`). The other parts are (in compiler
-world) often called an “Attribute”, a “Member expression” or simply a *Selector*.
+A dottedName as ``a.b.c`` usually means the “field ``c``” within a “structure ``b``, as part of ``a``.
+|BR|
+Only “:samp:`a`” is an identifier; it should be known in the :class:`current scope <NameSpace>`. The other parts are (in
+compiler world) often called an “Attribute”, a “Member expression” or simply a *Selector*.
 
 Import
 ------
 
-In the context of importing (or using) another package, a line as ``import a.b.c`` can be used; here the text-fragment
-`a.b.c` looks similar but is fundamentally different!
+In the context of importing (or using) another package, as in ``import a.b.c``, the *import-name* `a.b.c` looks similar
+but is fundamentally different! Conceptually, is something like class in a file in a directory.
 |BR|
-Conceptually, is something like class in a file in a directory. In this case “:samp:`a`” isn't an (known) ID.
+In this case, “:samp:`a`” isn't an (known) ID.
 
 
 Ports an such
 -------------
 
-In Castle, an (event)handler is bound to a specific event (or similar) on a specific port, using a syntax as:
+Castle is based on connected ports and “handlers” that act on receiving data. The long-Name notation is also used to
+identify ports, event, etc.
+
+Handlers
+~~~~~~~~
+
+In Castle, an (event)handler is bound to a specific event (or similar) on a specific port, using the syntax:
 ``StartSieve.runTo(max) on .control``.
 |BR|
-Again we see a dottedName notation. Here, ``StartSieve`` is the name of a (known) :class:`Protocol`, that holds the
-:class:`Event` ``runTo``. And we see the :class:`Port` ``control`` from the current :class:`Component` “``self``” --- in CastleCode it
-is allowed to *skip* “self”, and start an dottedName with a dot.
+Here we see two name-paths: ``StartSieve.runTo()`` and ``.control``. Both look like a dottedName as described above,
+but are are slightly different. -- for example, `runTo` has a (formal) parameter.
 
-To connect ports a similar construct is used:
-``.generator.outlet = .finder.newPrime;`` *(notice the symmetric ‘=’ means connect; the asymmetric ‘:=` means assign)*.
+``StartSieve`` is the name of a (known) :class:`Protocol`, that holds the :class:`Event` ``runTo`` (which defines a
+parameter; that however is not relevant here).  And we see the :class:`Port` ``control``; it had a leading dot, wjhat is
+a shortcut for the current :class:`Component`.
 |BR|
-Here we see the dottedName notation again, with the auto-self option. ``self.generator.outlet`` and
+In CastleCode one can to *skip* “self”, and start a dottedName with a dot. Therefore ``.control`` is exactly the same as
+``self.control``.
+
+Connect
+~~~~~~~
+
+To connect ports, a similar construct is used:
+``.generator.outlet = .finder.newPrime;`` *(notice the symmetric ‘=’ means connect; for assignment the asymmetric ‘:=` is used)*.
+|BR|
+Here we see the same long-name again, with the auto-self option. ``self.generator.outlet`` and
 ``self.finder.newPrime`` select a port on component, and so very comparable with the `Part selection`_ as described
 above.
 
-.. hint:: This use is sometime called a *QualifiedName*, or simple: a *QualID**
+.. warning::
 
-.. warning:: Below, we will see the are more selectors then the ‘dot’. As far as we can foresee now, those *QualIDs* can
-             only use the dot.
+   Below, we will see the are more selectors then the ‘dot’. As far as we can foresee now, name-Paths (for port, etc)
+   will only use the dot.
+   |BR|
+   The ``(...)`` in the event-identifier isn't a call. Here it defines (aka refers to) a formal parameter, like a
+   function-definition does.
 
 Supplementary cases
 *******************
 
-Most programming languages have multiple long-name-like part-selectors; except for the dottedName. For example, ``a[2]`` (the *index
-notation*) is conceptually another way to describe ``a.2``. Some languages even support that “dot syntax” for
-indexing.
-|BR|
-Likely, there are many ways name an imported package.
+Most programming languages have multiple long-name alike part-selectors. Apart of the dot (in dottedNames), the
+*index-notation* (``a[2]`` ) is frequently used to select a part of a variable.
 
 As the Castle syntax isn't completely stable, we like to be flexible, with to option to update/extent the AIGR but not
 change it structurally, we look now to “all” possible cases. The AIGR will not support all those options now, but the
@@ -96,21 +129,24 @@ Other Part selectors
 Common
 ~~~~~~
 
-Most languages have an **index operator** (``[...]``); Python has even the more generic *slice* (``[`` ... ``:``
-... ``:`` ... ``]``)
+Most languages have an **index operator** (``[...]``). Conceptually ``a[2]`` another way to describe ``a.2``. Some
+languages even support that “dot syntax” for indexing.
+|BR|
+A more generic variants is the *slice* (``[`` ... ``:`` ... ``:`` ... ``]``) as known in Python; again is selects a part
+of a bigger data-structure.
 
-
-The call operator (``()``) can also be seen as a selector, especially when it returns a part. For example, ``a.b`` and
+The call operator (``()``) can also be seen as a selector, especially when it selects a part of a data-structure For example, ``a.b`` and
 ``a.__getattribute__(‘b’)`` does (in Python) exactly the same.
 |BR|
-Even in C++ this is possible (despite more restricted). The infix notation ``a->b`` can be replaced by
-``a.operator->())->b``.
+The C++ `operator ->` operator works similar (despite more restricted). The infix notation ``a->b`` can be replaced by
+``a.operator->())->b``. Although the latter looks like a call, both selects the same.
 
-In C, we have the ``*`` (dereference),  ``&`` (address-of) and ``->`` (“pointer”) syntax constructions,. In C++,  they
-have become real (overridable) operators in C++.  C++ also have added the pointer-variants as ``.*`` and ``->*``
-(basically, adding a field offset into the type).
+C has the ``*`` (dereference),  ``&`` (address-of) and ``->`` (“pointer”) syntax constructions, again selecting a
+part. In C++ they have become real (overridable) operators.
 |BR|
-Notice, that ``.`` isn't overridable in C++.
+C++ also added the pointer-variants ``.*`` and ``->*`` (basically, adding a field offset into the type).
+|BR|
+Notice, that ``.`` isn't overridable in C++. But all those C/C++ operators are selectors. And so a are examples of *long-names*.
 
 Special
 ~~~~~~~
@@ -124,6 +160,13 @@ Another modern operator is the *cascade*: ``..``. In Dart (and Smalltalk) it is 
 the same object without repeating the name.
 |BR|
 A line as ``foo.something(); foo.qaz(); foo.more()`` then becomes ``foo.something()..qaz()..more()``
+
+These operators improve the readability of the code, and look like long-names; but don’t act as *selector* ... May they
+are mostly syntactic-sugar; in which case the aren't needed in the AIGR.
+|BR|
+Regardless, it’s not in the scope of this ADR to make that decision. They are  amazing examples of possible “selectors” that
+eventually may be needed (in the AIGR). And so relevant for :ref:`decision driver #1: Flexibility <ADR0003-DD1>`.
+
 
 Import
 ~~~~~~
@@ -153,28 +196,33 @@ In all cases, that import-name is **not** an identifier, nor should the first pa
 
 .. note::
 
-   In some languages, the name (or part of the name) *becomes* an identifier after importing. In Python, for example
-   ``from castle import aigr`` will load that (sub)package, put everything in a `module` structure and binds the name
-   `aigr` to it Ans thus `aigr` becomes an ID, known in the NameSpace; and a dottedName as ``aigr.AIGRNode`` exist.
+   In some languages, the name (or part of the name) *becomes* an identifier after importing.
+   |BR|
+   In Python, for example, ``from castle import aigr`` will load that (sub)package, put everything in a `module`
+   structure and binds the name `aigr` to it.
+
+   So, `aigr` *becomes* an ID. And the  dottedName ``aigr.AIGRNode`` will exist after importing. But not earlier!
 
 .. warning::
 
    C (and C++) don’t have a real import at all. A line as ``#include <dir/file.h>`` is totally different.
+
+   The compiler never sees it. It is handled by the pre-processor, which simply copies the text of the included
+   file into the source file. After that, the expanded code is given to the C-compiler and parsed.
    |BR|
-   The compiler never sees it. It is handled by the pre-processor, which simply copies the whole text of the included
-   file into the source file. Later, that expanded code given to the C-compiler and parsed.
-   |BR|
-   This just as a reference, and to show we didn't forget C.
+   This admonition is just a reference, and to show we didn't forget C.
 
 
 Challenges
 **********
 
-The challenge is simple: how to store any dottedName and other “selectors” in the AIGR; in such a way we can extent the
-AIGR with other, new name-operators.
+The challenge is simple: How to store any long-name in the AIGR? This includes dottedNames, and import-names, but also
+long-names with other “selectors”, and even further ones.
 
 Decision Drivers
 ----------------
+
+.. _ADR0003-DD1:
 
 1. The Castle-syntax is in development; currently the focus has been on new “CC” (Concurrency, Connections, Components
    *& more*) aspects. But it will become a full language. And as CCastle ambition is ‘the best language ever’, the AIGR will
@@ -182,7 +230,9 @@ Decision Drivers
    |BR|
    This simply imply the AIGR should be *“Open for extension, but closed for modification”* (the *S* in SOLID).
 
-#. Another driver is ‘time’.
+   .. _ADR0003-DD2:
+
+2. Another driver is ‘time’.
    |BR|
    Soon, I like to be able to fully compile some variants of ``HelloWorld.Castle``; very minimal (e.g. *It may crash on a
    syntax error:-)*, but working.  This imply, only a minimal part of the new design (of this part of the AIGR) will be
@@ -190,15 +240,14 @@ Decision Drivers
 
    .. _ADR0003-DD3:
 
-#. Last, the AIGR is the common factor in the “:ref:`pipeline architecture <AR_pipeline>`”. All :ref:`Transformers`
+3. Last, the AIGR is the common factor in the “:ref:`pipeline architecture <AR_pipeline>`”. All :ref:`Transformers`
    receive an AIGR, to rewrite and optimize it, and post it to the next step.
    |BR|
    So, it is important (or at least *convenient*) that the selected option makes transforming the AIGR is simple.
 
-
 .. note::
 
-  An early attempt to unify attributes and indexes was described as `Parts` -- which is currently available, but never
+  An early attempt to unify attributes and indexes was described as ‘`Parts`’ -- which is currently available, but never
   well designed.
   |BR|
   This ADR will either design the Parts, or replace it.
@@ -314,7 +363,7 @@ support extraordinary imports -- like over the internet (like JavaScript: ``impo
    * A Chain in the AIGR, can be seen as a very shallow, wide tree: as we depict the element below the node itself
    * Remember, also the Chain can carry AIGR-Nodes, and will be part of the AIGR itself
 
-   So, the Chain and the Tree, are (for long-names) almost identical. 
+   So, the Chain and the Tree, are (for long-names) almost identical.
 
 Options for the AIGR
 ********************
@@ -323,25 +372,6 @@ Options for the AIGR
 
 ----------------------------------------------------------   
 
-
-.. rubric:: (OLD) Similar, but different
-
-
-string, not an chain of attributes. The Rust syntax differs, it uses ``::``: not ``.`` for roughly the same: “``use
-std::collections::HashMap;``”. But the meaning is the same, and again is not an ID. Rust parsed the string and break
-them up in `PathSegment`’s.  
-
-Many more languages use a similar approach. The dot is frequently used in the text representation, but it’s not
-ID-alike, as above.
-|BR|
-*C#* use the dot-notation in both, and parses it to a  `MemberAccessExpression` or an `QualifiedName`
-|BR|
-Java is a bit of an exception: the dotted-code is in both cases parsed into a `MemberSelectTree`
-
-
-Again, this is currently not designed in CCastle; although is sometimes described. Then it is handled a (real)
-dotted-name “path”, or simply handled as one sting/ID. Some example code or (handcrafted) AIGR use that as id it is a
-valid ID. The various pipeline parts may/will deal with this in various ways.
 
 
 
@@ -354,7 +384,7 @@ valid ID. The various pipeline parts may/will deal with this in various ways.
 Outcome
 =======
 
-See :need:`ADR_0002` (above) for main resolution.
+See :need:`ADR_0003` (above) for main resolution.
 
 Consequences
 ************
