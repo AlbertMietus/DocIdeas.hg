@@ -14,11 +14,24 @@
 ADR 0003: Long-Names
 ====================
 
-.. ADR:: Long-Names, dottedNames, selectors & more
+.. adr:: Long-Names, dottedNames, selectors & more
    :ID: ADR_0003
-   :Status: Seed (2026/2027)
+   :Status: Draft proposal (2026/Q4)
 
-   Busy
+   The ‘:ref:`Chain <ADR0003-Chain>`’ is selected for long-names in general, with some restrictions
+
+   * Currently, :ref:`ADR0003-ParsedText` (structure) will be used for **import-names**; *until the import aspect is designed*.
+   * Import-names, and port- event- (etc) identifiers will be, in practice, *dottedNames only*.
+
+     - the AIGR will not enforce this
+     - the code, especially the (RPY) writers, may assume this
+     - For now, the (provisional) import engine may assume import-names are dottedNames, stored as ParsedText.
+
+   * The AIGR dataclass for ‘Chain’, and the dataclasses, for the available **Selectors** need to be designed, and
+     evaluated.
+
+     - After that, this ADR will be update (planned: 2027Q1)
+
 
 Context and Problem Statement
 =============================
@@ -38,16 +51,16 @@ Then we select how we will store them in the AIGR, and sketch to route towards i
 
 .. admonition:: Used terms, for long-names *(As a reading hint)*
 
-   dottedName
+   dottedName:
      a sequence of names with a dot as separator. E.g. ``a.b.c``
-   long-name
+   long-name:
      like a dottedName, but more separators are allowed; E.g. ``a[2]`` (index-notation*) and ``a.b[3].d`` (a mix).
      |BR|
      We use long-name as the most generic term, a dottedName (and the other in this list) are also a long-name.
-   import-name
+   import-name:
      a (long) name to import an package/module.
-   name-Path
-     a long-name to identify a port (also: *port-identifier*), an event (*event-identifier*) or another Protocol-part.
+   port-identifier, event-identifier:
+     a long-name to identify a port, an event or another Protocol-part.
 
 
 Basic cases
@@ -73,8 +86,8 @@ In this case, “:samp:`a`” isn't an (known) ID.
 Ports an such
 -------------
 
-Castle is based on connected ports and “handlers” that act on receiving data. The long-Name notation is also used to
-identify ports, event, etc.
+Castle is based on connected ports and “handlers” that act on receiving data. Again long-names is also used to identify
+ports, event, etc.
 
 Handlers
 ~~~~~~~~
@@ -82,8 +95,8 @@ Handlers
 In Castle, an (event)handler is bound to a specific event (or similar) on a specific port, using the syntax:
 ``StartSieve.runTo(max) on .control``.
 |BR|
-Here we see two name-paths: ``StartSieve.runTo()`` and ``.control``. Both look like a dottedName as described above,
-but are are slightly different. -- for example, `runTo` has a (formal) parameter.
+Here we see the *event-identifier* ``StartSieve.runTo()`` and the *port-identifier* ``.control``. Both look like a
+dottedName as described above, but are are slightly different. -- for example, `runTo` has a (formal) parameter.
 
 ``StartSieve`` is the name of a (known) :class:`Protocol`, that holds the :class:`Event` ``runTo`` (which defines a
 parameter; that however is not relevant here).  And we see the :class:`Port` ``control``; it had a leading dot, wjhat is
@@ -104,7 +117,7 @@ above.
 
 .. warning::
 
-   Below, we will see the are more selectors then the ‘dot’. As far as we can foresee now, name-Paths (for port, etc)
+   Below, we will see the are more selectors then the ‘dot’. As far as we can foresee now, this kind of identifiers will
    will only use the dot.
    |BR|
    The ``(...)`` in the event-identifier isn't a call. Here it defines (aka refers to) a formal parameter, like a
@@ -132,19 +145,18 @@ Common
 Most languages have an **index operator** (``[...]``). Conceptually ``a[2]`` another way to describe ``a.2``. Some
 languages even support that “dot syntax” for indexing.
 |BR|
-A more generic variants is the *slice* (``[`` ... ``:`` ... ``:`` ... ``]``) as known in Python; again is selects a part
+The more generic variant ‘**slice**’ (``[`` ... ``:`` ... ``:`` ... ``]``), as known in Python, again selects a part
 of a bigger data-structure.
 
 The call operator (``()``) can also be seen as a selector, especially when it selects a part of a data-structure For example, ``a.b`` and
-``a.__getattribute__(‘b’)`` does (in Python) exactly the same.
+``a.__getattribute__(‘b’)`` are (in Python) exactly the same.
 |BR|
 The C++ `operator ->` operator works similar (despite more restricted). The infix notation ``a->b`` can be replaced by
 ``a.operator->())->b``. Although the latter looks like a call, both selects the same.
 
-C has the ``*`` (dereference),  ``&`` (address-of) and ``->`` (“pointer”) syntax constructions, again selecting a
-part. In C++ they have become real (overridable) operators.
-|BR|
-C++ also added the pointer-variants ``.*`` and ``->*`` (basically, adding a field offset into the type).
+C has the ``*`` (dereference), ``&`` (address-of) and ``->`` (“pointer”) syntax constructions, again selecting a
+part. In C++ they have become real (overridable) operators.  C++ also added the pointer-variants ``.*`` and ``->*``
+(basically, adding a field offset into the type).
 |BR|
 Notice, that ``.`` isn't overridable in C++. But all those C/C++ operators are selectors. And so a are examples of *long-names*.
 
@@ -299,6 +311,8 @@ those tools could find a relevant AST that used another structure.
    Especially :ref:`decision driver #3 <ADR0003-DD3>` may not be satisfied.
 
 
+.. _ADR0003-Chain:
+
 Linear *Chain* of selectors
 ----------------------------
 
@@ -322,6 +336,7 @@ representation. Apparently, this form is most convenient to apply all kind of ch
 
 .. include:: details0003-longName-Chain.irst
 
+.. _ADR0003-ParsedText:
 
 Parsed Text
 -----------
@@ -339,8 +354,8 @@ import engine will handle it anyhow.
 Short overview
 --------------
 
-The ‘Tree’ and ‘Chain’ store the same information, what is split in the same chunks. Only the *shape* differs. The Chain
-is (visually) horizontal, where the Tree is vertical; a bigger distinction is the order. The Chain contains the parts in
+The ‘Tree’ and ‘Chain’ store the same information, split in the same chunks. Only the *shape* differs. The Chain is
+(visually) horizontal, where the Tree is vertical; a bigger distinction is the order. The Chain contains the parts in
 the same order as code-text, whereas it is kind of reversed in the Tree.
 |BR|
 In general, a tree can carry more structure; it can have multiple children in every node. But for long-names that is not
@@ -349,18 +364,16 @@ relevant, as the code is linear.
 The ParsedText format is really differed. The only advantage is that it’s simple and does need (additional) “Part
 Types”.
 |BR|
-Depending on the import-engine, this may be a (small) pro for the import names. Especially when their is a need to
+Depending on the import-engine, this may be a (small) pro for the import-name. Especially when their is a need to
 support extraordinary imports -- like over the internet (like JavaScript: ``import noway from
-'https://Albert.Mietus.nl'``
-
-
+'https://Albert.Mietus.nl'`` In general, the import-engine will need the full name to load that file.
 
 
 .. hint::
 
    * Conceptually, it should be possible to transform such a  “spine” Tree into a Chain, and reverse (without losing
      information)
-   * A Chain in the AIGR, can be seen as a very shallow, wide tree: as we depict the element below the node itself
+   * A Chain in the AIGR, can be seen as a very shallow, wide tree: as we depicts the element below the node itself
    * Remember, also the Chain can carry AIGR-Nodes, and will be part of the AIGR itself
 
    So, the Chain and the Tree, are (for long-names) almost identical.
@@ -370,10 +383,7 @@ Options for the AIGR
 
 
 
-----------------------------------------------------------   
-
-
-
+.. todo:: Write last part of :need:`ADR_0003`
 
 
 
@@ -394,4 +404,4 @@ Consequences
 
 
 ..  LocalWords:  CastleCode overridable dottedName dottedNames ADR dereference Smalltalk NameSpace  AST ASTs ParsedText
-..  LocalWords:  linter
+..  LocalWords:  linter dataclass dataclasses
